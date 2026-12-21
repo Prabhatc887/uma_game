@@ -1,0 +1,12 @@
+{
+  "name": "byte-battle",
+  "version": "1.0.0",
+  "description": "A live multiplayer quiz about unified memory architecture",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "online": "node tunnel.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}

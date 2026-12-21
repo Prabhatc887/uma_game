@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-5 -3 116 20" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="milk" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".52" stop-color="#fff"/><stop offset=".52" stop-color="#f6f1ff"/><stop offset=".85" stop-color="#f6f1ff"/><stop offset=".85" stop-color="#c8c5fa"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff4a5"/><stop offset=".095" stop-color="#fff4a5"/><stop offset=".095" stop-color="#ffde4c"/><stop offset=".52" stop-color="#ffde4c"/><stop offset=".52" stop-color="#ffca31"/><stop offset=".85" stop-color="#ffca31"/><stop offset=".85" stop-color="#ffa62e"/>
+    </linearGradient>
+    <path id="B" d="M0 0H7V1H8V2H9V5H8V6H7V7H9V10H8V11H7V12H0ZM3 2V5H6V2ZM3 7V10H6V7Z"/>
+    <path id="Y" d="M0 0H3V4H4V5H5V4H6V0H9V5H8V6H7V7H6V12H3V7H2V6H1V5H0Z"/>
+    <path id="T" d="M0 0H9V3H6V12H3V3H0Z"/>
+    <path id="E" d="M0 0H8V2.5H3V4.75H7V7.25H3V9.5H8V12H0Z"/>
+    <path id="A" d="M0 2H1V1H2V0H7V1H8V2H9V12H6V8H3V12H0ZM3 2.5V5.5H6V2.5Z"/>
+    <path id="L" d="M0 0H3V9H8V12H0Z"/>
+    <g id="byte"><use xlink:href="#B"/><use xlink:href="#Y" x="10"/><use xlink:href="#T" x="20"/><use xlink:href="#E" x="30"/></g>
+    <g id="battle"><use xlink:href="#B" x="43"/><use xlink:href="#A" x="53"/><use xlink:href="#T" x="63"/><use xlink:href="#T" x="73"/><use xlink:href="#L" x="83"/><use xlink:href="#E" x="92"/></g>
+    <g id="both"><use xlink:href="#byte"/><use xlink:href="#battle"/></g>
+    <g id="flare" fill="#ffdf52"><path d="M0 0h1v1h1v1H1v1H0V2h-1V1h1z"/></g>
+  </defs>
+  <g transform="translate(4 0) skewX(-6)">
+    <g stroke="#110d2b" fill="#110d2b" stroke-width="1.9">
+      <use xlink:href="#both" y="2.45"/><use xlink:href="#both" y="1"/><use xlink:href="#both"/>
+    </g>
+    <use xlink:href="#byte" y="2.1" fill="#7464c2"/><use xlink:href="#byte" y="1.1" fill="#9280ef"/>
+    <use xlink:href="#battle" y="2.1" fill="#bd4b23"/><use xlink:href="#battle" y="1.1" fill="#ec7625"/>
+    <use xlink:href="#byte" fill="url(#milk)"/><use xlink:href="#battle" fill="url(#gold)"/>
+  </g>
+  <use xlink:href="#flare" x="-2" y="2"/>
+  <use xlink:href="#flare" x="108" y="9"/>
+  <path fill="#fff" d="M-4 9h1.25v1.25H-4zM109 2h1.25v1.25H109z"/>
+</svg>
