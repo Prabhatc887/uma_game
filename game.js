@@ -2,6 +2,7 @@
 
 const { randomBytes, randomInt } = require('node:crypto');
 const questions = require('./questions');
+const matches = require('./answers').createMatcher(questions);
 
 class GameError extends Error {
   constructor(message, status = 400) {
@@ -22,7 +23,7 @@ function shuffle(items) {
   return items;
 }
 
-const counts = [5, 10, 15, 20, 30, 40, 60, 80, 100, 120];
+const counts = [5, 10, 15, 20, 30, 40, 60, 80, 100, 120, 160, 200, 240, 320];
 const ids = questions.map((_, i) => i);
 const calculations = questions.filter(q => q.calculation).length;
 const fundamentals = new Set(['Architecture', 'Pipeline', 'Memory', 'GPU']);
@@ -200,9 +201,7 @@ class Room {
     const duration = this.settings.seconds * 1000;
     const remaining = Math.min(duration, this.endsAt - now);
     const submitted = answer.trim();
-    const candidate = normalize(submitted);
-    const valid = [round.item.answer, ...round.item.aliases];
-    const correct = valid.some(text => normalize(text) === candidate);
+    const correct = matches(round.item, submitted);
     const points = correct ? 500 + Math.round(500 * remaining / duration) : 0;
     round.responses.set(player.id, { submitted, correct, points, timeMs: duration - remaining });
     if (this.allAnswered()) return this.advance();

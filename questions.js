@@ -1,6 +1,6 @@
 'use strict';
 
-// Sources refer to the slides and numbered lessons in the supplied UMA speaker’s guide.
+// Sources refer to the supplied UMA speaker’s guide. extra-project.js uses the original project’s documentation.
 module.exports = [
   {
     topic: 'Architecture',
@@ -327,4 +327,6 @@ module.exports = [
   ...require('./extra-memory'),
   ...require('./extra-experiments'),
   ...require('./extra-fpga'),
+  // Append new files here. Browsers remember seen questions by position.
+  ...require('./extra-project'),
 ];

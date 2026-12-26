@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { Room } = require('../game');
 const questions = require('../questions');
+const matches = require('../answers').createMatcher(questions);
 
 function setup(t) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 100_000 });
@@ -198,26 +199,26 @@ test('room settings and membership are validated and abandoned lobbies expire', 
   assert.equal(room.players.size, 0);
 });
 
-test('the bank has 120 distinct prompts and each includes its own answer, explanation and source', () => {
-  assert.equal(questions.length,120);
-  assert.equal(new Set(questions.map(q=>q.prompt)).size,120);
+test('the bank has 320 distinct prompts and each includes its own answer, explanation and source', () => {
+  assert.equal(questions.length,320);
+  assert.equal(new Set(questions.map(q=>q.prompt)).size,320);
   const totals = {};
   for(const q of questions) {
     assert.match(q.answer,/^\S+$/);
     assert.ok(Array.isArray(q.aliases));
-    assert.match(q.source,/^(Slide|Number guide|Panel question) \d{2}$/);
+    assert.match(q.source,/^((Slide|Number guide|Panel question) \d{2}|Project README|Architecture guide|Research notes|Shared SRAM RTL|General concept)$/);
     assert.ok(q.explanation && q.prompt);
     totals[q.topic] = (totals[q.topic] || 0) + 1;
   }
-  assert.deepEqual(Object.values(totals),Array(8).fill(15));
+  assert.deepEqual(Object.values(totals),Array(8).fill(40));
 });
 
-test('twelve default games cover all 120 questions before repeating, with history visible only to the host', t => {
+test('32 default games cover all 320 questions before repeating, with history visible only to the host', t => {
   const { room, host, join, start, tick } = setup(t);
   const guest = join('Player 2');
   const seen = new Set();
-  for(let game=0; game<12; game++) {
-    assert.equal(host.state.remaining, 120 - game*10);
+  for(let game=0; game<32; game++) {
+    assert.equal(host.state.remaining, 320 - game*10);
     start();
     tick(3000);
     for(let i=0; i<10; i++) {
@@ -232,48 +233,95 @@ test('twelve default games cover all 120 questions before repeating, with histor
     assert.equal(host.state.phase,'results');
     room.hostAction(host.player,'replay');
   }
-  assert.equal(seen.size,120);
-  assert.equal(host.state.remaining,120);
-  assert.equal(host.state.history.seen.length,120);
+  assert.equal(seen.size,320);
+  assert.equal(host.state.remaining,320);
+  assert.equal(host.state.history.seen.length,320);
 });
 
 test('new rooms can restore progress and crossing a shuffle never repeats a question within one game', t => {
   t.mock.timers.enable({ apis: ['setTimeout','Date'], now: 100000 });
-  const room=new Room('TEST23',{seen:Array.from({length:115},(_,i)=>i)});
+  const room=new Room('TEST23',{seen:Array.from({length:315},(_,i)=>i)});
   const host=room.authorize(room.join({name:'Maker',avatar:0}).token);
   room.subscribe(host,()=>{});
-  room.hostAction(host,'settings',{count:120});
+  room.hostAction(host,'settings',{count:320});
   room.hostAction(host,'start');
   t.mock.timers.tick(3000);
   const used=new Set();
-  for(let n=0;n<120;n++) {
+  for(let n=0;n<320;n++) {
     const {id,item}=room.rounds.at(-1);
-    if(n<5) assert.ok(questions.indexOf(item)>=115);
+    if(n<5) assert.ok(questions.indexOf(item)>=315);
     used.add(item.prompt);
     room.answer(host,{questionId:id,answer:item.answer});
     t.mock.timers.tick(4000);
   }
-  assert.equal(used.size,120);
-  assert.equal(host.correct,120);
+  assert.equal(used.size,320);
+  assert.equal(host.correct,320);
   assert.equal(room.phase,'results');
   const invalid=new Room('TEST24',{seen:[5,5,-1,1.25],previous:'wrong type'});
   assert.deepEqual(invalid.history,{seen:[],previous:[]});
 });
 
-test('each rotation prioritizes concepts and spreads the three calculations across games', t => {
+test('each rotation spreads the calculations across games', t => {
   const { room, host, start, tick } = setup(t);
-  assert.equal(questions.filter(q => q.calculation).length,3);
-  const positions = [];
-  for (let n=0; n<12; n++) {
+  const total = questions.filter(q => q.calculation).length;
+  let found = 0;
+  for (let n=0; n<32; n++) {
+    let inGame = 0;
     start();
     tick(3000);
     for (let i=0; i<10; i++) {
       const {item} = room.rounds.at(-1);
-      if (item.calculation) positions.push(n*10 + i + 1);
+      if (item.calculation) inGame++;
       host.answer(item.answer);
       tick(4000);
     }
+    assert.ok(inGame <= 1);
+    found += inGame;
     room.hostAction(host.player,'replay');
   }
-  assert.deepEqual(positions,[20,60,100]);
+  assert.equal(found,total);
+});
+
+const ask = text => {
+  const found = questions.filter(q => q.prompt.includes(text));
+  assert.equal(found.length,1,text);
+  return found[0];
+};
+
+test('answers accept typos, plurals, filler words, punctuation and spelled-out numbers', () => {
+  for (const [prompt, ...answers] of [
+    ['technique groups GPU requests', 'coalesing', 'Coalescing.', 'coalescng', 'colaescing'],
+    ['decides which processor gets to use shared memory', 'arbitraton', 'arbitation', 'the arbitration'],
+    ['chooses the next warp', 'schedular', 'warp schedler', 'it is the scheduler'],
+    ['must the pipeline do', 'stal', 'stalled'],
+    ['Which arbitration policy', 'round robin', 'roundrobin', 'Round-Robbin'],
+    ['instruction set family', 'riscv', 'RISC V', 'risc-v'],
+    ['How many lanes execute together', '16', 'sixteen', 'sixten', '16 lanes', ' 16. '],
+    ['How many 32-bit words fit', '4,096', '4096 words', 'four thousand and ninety six'],
+    ['What fraction of the line', 'half', '1/2', '0.5', '50%'],
+    ['Which CPU byte address starts the GPU', '0X4000', '4000'],
+  ]) for (const answer of answers) assert.ok(matches(ask(prompt),answer),`${prompt}: ${answer}`);
+});
+
+test('a different term or number is never accepted as a typo', () => {
+  for (const [prompt, ...answers] of [
+    ['one row of words across all', 'lane', 'link', 'bank'],
+    ['call a group of threads', 'wrap', 'lane'],
+    ['type of RAM serves', 'DRAM', 'BRAM'],
+    ['applies a single instruction to multiple threads', 'SIMD'],
+    ['saved inside or outside', 'inside'],
+    ['aligned or misaligned', 'aligned'],
+    ['transfers increase or decrease', 'increase', 'not decrease'],
+    ['contents specified or unspecified', 'specified'],
+    ['restoring or non-restoring', 'restoring'],
+    ['How many lanes execute together', '15', '1.6', '1/6', 'sixty', '160', '-16', ''],
+    ['How many warps must halt', '5', 'forty', '?!'],
+    ['last valid CPU byte address', '0x3FFE', '0x4000'],
+  ]) for (const answer of answers) assert.ok(!matches(ask(prompt),answer),`${prompt}: ${answer}`);
+  // Every listed answer works, and no either-or prompt accepts both choices.
+  for (const q of questions) {
+    for (const answer of [q.answer,...q.aliases]) assert.ok(matches(q,answer),`${q.prompt}: ${answer}`);
+    const pair = q.prompt.match(/([\w-]+) or ([\w-]+)\?$/);
+    if (pair) assert.ok(!(matches(q,pair[1]) && matches(q,pair[2])),q.prompt);
+  }
 });

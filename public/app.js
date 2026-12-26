@@ -92,9 +92,9 @@ $('#help').insertAdjacentHTML('afterbegin',icon('help'));
 $('#help').onclick=()=>modal('How to play',`
   <ol class="rules">
     <li><b>Get everyone in.</b> Create a room. For internet games, run Host Online on the laptop and wait for “Link checked”. Use Copy invite link to share the current room. Keep the hosting window open.</li>
-    <li><b>Race the clock.</b> Everyone gets the same question. Type one word, acronym or number and press Enter or Submit. Capitalization doesn’t matter. You get one try.</li>
+    <li><b>Race the clock.</b> Everyone gets the same question. Type one word, acronym or number and press Enter or Submit. Capitalization and small typos don’t matter. You get one try.</li>
     <li><b>Score up to 1,000.</b> A correct answer earns 500 points plus up to 500 for speed. Half the time left earns 750 total. Wrong and missed answers earn zero.</li>
-    <li><b>Check your results.</b> The highest score wins. Ties share a rank. Review all answers and their sources in the UMA speaker’s guide at the end.</li>
+    <li><b>Check your results.</b> The highest score wins. Ties share a rank. Review all answers and their sources at the end.</li>
   </ol>`);
 $('#leave').insertAdjacentHTML('afterbegin',icon('exit'));
 $('#leave').onclick=()=>{
